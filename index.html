@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PackBuddy — ציוד לטיולים</title>
+  <!-- Tailwind (CDN). זו רק אזהרת פרודקשן; אפשר להחליף ל-CSS מקומי בהמשך. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .val-bubble{transform:translateY(-140%);font-variant-numeric:tabular-nums}
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-50 via-white to-white text-gray-900">
+  <div class="mx-auto max-w-3xl p-5">
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-sky-500 to-blue-600 text-white shadow-lg">
+      <div class="p-6 sm:p-8">
+        <h1 class="text-2xl sm:text-3xl font-bold">PackBuddy — אפליקציית ציוד לטיולים</h1>
+        <p class="mt-1 text-white/90 text-sm sm:text-base">מוצרים, כמויות בסליידר (0–20), שיתוף וואטסאפ, היסטוריה, ייבוא/ייצוא JSON, איפוס.</p>
+      </div>
+    </header>
+
+    <div class="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-gray-100 p-1">
+      <button id="tab-products" class="tab-btn rounded-xl px-3 py-2 text-sm font-semibold bg-white shadow">יצירת מוצר</button>
+      <button id="tab-bag" class="tab-btn rounded-xl px-3 py-2 text-sm font-semibold text-gray-700">יצירת תיק</button>
+      <button id="tab-history" class="tab-btn rounded-xl px-3 py-2 text-sm font-semibold text-gray-700">היסטוריה</button>
+    </div>
+
+    <!-- Products -->
+    <section id="screen-products" class="mt-5 space-y-4">
+      <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <form id="add-product-form" class="grid gap-3 sm:grid-cols-[1fr_auto] items-end">
+          <label class="block">
+            <span class="mb-1 block text-sm text-gray-700">שם מוצר</span>
+            <input id="product-name" class="w-full rounded-xl border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="לדוגמה: מברשת שיניים">
+          </label>
+          <button class="rounded-2xl bg-sky-600 px-4 py-2 font-medium text-white shadow-sm hover:bg-sky-700 active:translate-y-px">הוסף</button>
+        </form>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">מוצרים קיימים</h3>
+        <span id="products-count" class="rounded-full border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs text-gray-700">0 פריטים</span>
+      </div>
+
+      <div id="product-list" class="grid gap-2"></div>
+    </section>
+
+    <!-- Bag -->
+    <section id="screen-bag" class="mt-5 space-y-4 hidden">
+      <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <label class="block">
+          <span class="mb-1 block text-sm text-gray-700">שם לתיק (אופציונלי)</span>
+          <input id="bag-name" class="w-full rounded-xl border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="למשל: אילת נובמבר">
+        </label>
+      </div>
+
+      <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <p class="mb-2 text-sm text-gray-700">בחר סוג תיק:</p>
+        <div class="flex flex-wrap gap-2">
+          <button class="bag-type rounded-2xl border border-sky-600 bg-sky-50 px-3 py-1.5 text-sm" data-type="מזוודה">מזוודה</button>
+          <button class="bag-type rounded-2xl border border-gray-300 px-3 py-1.5 text-sm" data-type="מזוודה קטנה">מזוודה קטנה</button>
+          <button class="bag-type rounded-2xl border border-gray-300 px-3 py-1.5 text-sm" data-type="צ׳ימידן">צ׳ימידן</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <h3 class="text-lg font-semibold mr-auto">בחר כמויות (0–20)</h3>
+        <span id="total-badge" class="rounded-full border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs text-gray-700">סה״כ: 0</span>
+        <button id="reset-qty" class="rounded-xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50">איפוס כמויות</button>
+      </div>
+
+      <div id="bag-products" class="grid gap-2"></div>
+
+      <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm flex flex-wrap gap-2">
+        <button id="save-bag" class="rounded-2xl bg-sky-600 px-4 py-2 font-medium text-white shadow-sm hover:bg-sky-700 active:translate-y-px">שמור תיק</button>
+        <button id="share-bag" class="rounded-2xl border border-gray-300 px-4 py-2 font-medium hover:bg-gray-50">שתף בוואטסאפ</button>
+        <span class="mx-2 opacity-40">|</span>
+        <button id="export-json" class="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50">ייצוא JSON</button>
+        <label for="import-json" class="rounded-2xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer">ייבוא JSON</label>
+        <input id="import-json" type="file" accept="application/json" class="hidden">
+      </div>
+
+      <details class="rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+        <summary class="cursor-pointer text-sm text-gray-700">תצוגה מקדימה לטקסט השיתוף</summary>
+        <pre id="preview" class="mt-2 whitespace-pre-wrap text-sm"></pre>
+      </details>
+    </section>
+
+    <!-- History -->
+    <section id="screen-history" class="mt-5 space-y-4 hidden">
+      <div id="history-list" class="grid gap-3"></div>
+    </section>
+  </div>
+
+  <script>
+    // ====== Data & Elements ======
+    const PRODUCTS_KEY = 'trip.products';
+    const BAGS_KEY = 'trip.bags';
+    const products = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]');
+    const bags = JSON.parse(localStorage.getItem(BAGS_KEY) || '[]');
+
+    const productList = document.getElementById('product-list');
+    const productsCount = document.getElementById('products-count');
+    const bagProducts = document.getElementById('bag-products');
+    const historyList = document.getElementById('history-list');
+    const totalBadge = document.getElementById('total-badge');
+    const previewEl = document.getElementById('preview');
+    let selectedBagType = 'מזוודה';
+
+    // ====== Helpers ======
+    function gatherSelectedItems() {
+      return Array.from(bagProducts.querySelectorAll('input[type=range]'))
+        .map(r => ({ name: r.dataset.name, qty: Number(r.value) || 0 }))
+        .filter(i => i.qty > 0);
+    }
+
+    function buildShareText() {
+      const name = (document.getElementById('bag-name').value || '').trim() || 'תיק';
+      const items = gatherSelectedItems();
+      const lines = [`תיק: ${name}`, `סוג תיק: ${selectedBagType}`, ''];
+      items.forEach(i => lines.push(`${i.name} — ${i.qty}`));
+      return lines.join('\n');
+    }
+
+    function updateTotalsAndPreview() {
+      const total = gatherSelectedItems().reduce((a,b)=>a+b.qty,0);
+      totalBadge.textContent = 'סה״כ: ' + total;
+      previewEl.textContent = buildShareText();
+    }
+
+    // ====== Tabs ======
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-white','shadow'));
+        btn.classList.add('bg-white','shadow');
+        const target = 'screen-' + btn.id.split('-')[1];
+        document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+      });
+    });
+
+    // ====== Products CRUD ======
+    function renderProducts() {
+      productList.innerHTML = '';
+      productsCount.textContent = products.length + ' פריטים';
+      if (products.length === 0) {
+        productList.innerHTML = '<p class="text-gray-600">אין עדיין מוצרים. תוסיף ותתחיל.</p>';
+        bagProducts.innerHTML = '';
+        updateTotalsAndPreview();
+        return;
+      }
+      products.forEach((name, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between rounded-2xl border border-gray-200 bg-white p-3 shadow-sm';
+        row.innerHTML = `
+          <span class="text-gray-800">${name}</span>
+          <div class="flex gap-2">
+            <button class="rounded-xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50" data-action="rename">ערוך</button>
+            <button class="rounded-xl bg-rose-600 px-3 py-1.5 text-sm text-white hover:bg-rose-700" data-action="delete">מחק</button>
+          </div>`;
+        row.querySelector('[data-action="delete"]').onclick = () => {
+          products.splice(idx,1);
+          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+          renderProducts(); renderBagProducts();
+        };
+        row.querySelector('[data-action="rename"]').onclick = () => {
+          const newName = prompt('שם חדש למוצר:', name);
+          if (!newName) return;
+          products[idx] = newName.trim();
+          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+          renderProducts(); renderBagProducts();
+        };
+        productList.appendChild(row);
+      });
+      renderBagProducts();
+    }
+
+    document.getElementById('add-product-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('product-name');
+      const name = (input.value || '').trim();
+      if (!name) return;
+      if (!products.includes(name)) {
+        products.push(name);
+        localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+      }
+      input.value = '';
+      renderProducts();
+    });
+
+    // ====== Bag screen ======
+    function sliderRow(name, startVal = 0) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'rounded-2xl border border-gray-200 bg-white p-3 shadow-sm';
+      wrapper.innerHTML = `
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0"><div class="truncate font-medium text-gray-900">${name}</div></div>
+          <div class="relative flex items-center gap-2">
+            <div class="val-bubble absolute -top-2 right-1 rounded-lg bg-sky-600 px-2 py-0.5 text-xs text-white">${startVal}</div>
+            <span class="inline-flex h-7 min-w-[2rem] items-center justify-center rounded-full border border-gray-300 bg-gray-50 text-sm text-gray-700">
+              <span class="value">${startVal}</span>
+            </span>
+          </div>
+        </div>
+        <input type="range" min="0" max="20" value="${startVal}" class="mt-3 w-full accent-sky-600" />`;
+      const range = wrapper.querySelector('input[type=range]');
+      const badge = wrapper.querySelector('.value');
+      const bubble = wrapper.querySelector('.val-bubble');
+      range.dataset.name = name;
+      const onChange = () => {
+        badge.textContent = range.value;
+        bubble.textContent = range.value;
+        updateTotalsAndPreview();
+      };
+      range.addEventListener('input', onChange);
+      requestAnimationFrame(onChange);
+      return wrapper;
+    }
+
+    function renderBagProducts() {
+      bagProducts.innerHTML = '';
+      products.forEach(name => bagProducts.appendChild(sliderRow(name, 0)));
+      updateTotalsAndPreview();
+    }
+
+    document.querySelectorAll('.bag-type').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bag-type').forEach(b => b.classList.remove('border-sky-600','bg-sky-50'));
+        btn.classList.add('border-sky-600','bg-sky-50');
+        selectedBagType = btn.dataset.type;
+        updateTotalsAndPreview();
+      });
+    });
+
+    document.getElementById('reset-qty').addEventListener('click', () => {
+      bagProducts.querySelectorAll('input[type=range]').forEach(r => {
+        r.value = 0;
+        r.dispatchEvent(new Event('input'));
+      });
+      updateTotalsAndPreview();
+    });
+
+    document.getElementById('share-bag').addEventListener('click', () => {
+      const text = buildShareText();
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    });
+
+    document.getElementById('save-bag').addEventListener('click', () => {
+      const name = (document.getElementById('bag-name').value || '').trim() || 'תיק ללא שם';
+      const items = gatherSelectedItems();
+      const bag = { name, type: selectedBagType, items, time: new Date().toLocaleString(), total: items.reduce((a,b)=>a+b.qty,0) };
+      bags.unshift(bag);
+      localStorage.setItem(BAGS_KEY, JSON.stringify(bags));
+      renderHistory();
+      alert('התיק נשמר בהיסטוריה');
+    });
+
+    document.getElementById('export-json').addEventListener('click', () => {
+      const payload = { products, bags };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'packbuddy_data.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('import-json').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.products && Array.isArray(data.products)) {
+          data.products.forEach(p => {
+            const name = String(p).trim();
+            if (name && !products.includes(name)) products.push(name);
+          });
+          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+        }
+        if (data.bags && Array.isArray(data.bags)) {
+          data.bags.forEach(b => { if (b && Array.isArray(b.items)) bags.unshift(b); });
+          localStorage.setItem(BAGS_KEY, JSON.stringify(bags));
+        }
+        renderProducts(); renderHistory(); renderBagProducts();
+        alert('ייבוא הושלם');
+        e.target.value = '';
+      } catch(err) { alert('שגיאה בייבוא: ' + err.message); }
+    });
+
+    // ====== History ======
+    function renderHistory() {
+      historyList.innerHTML = '';
+      if (bags.length === 0) {
+        historyList.innerHTML = '<p class="text-gray-600">אין עדיין תיקים שמורים.</p>';
+        return;
+      }
+      bags.forEach((b, i) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-gray-200 bg-white p-4 shadow-sm';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-base font-semibold">${b.name}</div>
+              <div class="text-sm text-gray-600">${b.type} · ${b.time} · ${b.total||0} פריטים</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="rounded-xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50" data-action="load">טען לעריכה</button>
+              <button class="rounded-xl border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50" data-action="share">וואטסאפ</button>
+              <button class="rounded-xl bg-rose-600 px-3 py-1.5 text-sm text-white hover:bg-rose-700" data-action="delete">מחק</button>
+            </div>
+          </div>
+          <ul class="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-800 md:grid-cols-3"></ul>`;
+        const ul = card.querySelector('ul');
+        (b.items || []).forEach(it => {
+          const li = document.createElement('li');
+          li.textContent = `${it.name} — ${it.qty}`;
+          ul.appendChild(li);
+        });
+        card.querySelector('[data-action="delete"]').onclick = () => {
+          bags.splice(i,1);
+          localStorage.setItem(BAGS_KEY, JSON.stringify(bags));
+          renderHistory();
+        };
+        card.querySelector('[data-action="share"]').onclick = () => {
+          const lines = [`תיק: ${b.name}`, `סוג תיק: ${b.type}`, '', ...(b.items||[]).map(it=>`${it.name} — ${it.qty}`)];
+          window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+        };
+        card.querySelector('[data-action="load"]').onclick = () => {
+          document.getElementById('tab-bag').click();
+          document.getElementById('bag-name').value = b.name;
+          document.querySelectorAll('.bag-type').forEach(bt => {
+            bt.classList.toggle('border-sky-600', bt.dataset.type === b.type);
+            bt.classList.toggle('bg-sky-50', bt.dataset.type === b.type);
+          });
+          selectedBagType = b.type;
+          renderBagProducts();
+          const map = Object.fromEntries((b.items||[]).map(it => [it.name, it.qty]));
+          bagProducts.querySelectorAll('input[type=range]').forEach(r => {
+            const val = map[r.dataset.name] ?? 0;
+            r.value = val; r.dispatchEvent(new Event('input'));
+          });
+          updateTotalsAndPreview();
+        };
+        historyList.appendChild(card);
+      });
+    }
+
+    // ====== Init ======
+    renderProducts();
+    renderHistory();
+    document.getElementById('bag-name').addEventListener('input', updateTotalsAndPreview);
+  </script>
+</body>
+</html>
